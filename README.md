@@ -1,74 +1,78 @@
 # AI Car Pose Control 🚗
 
-基于TensorFlow.js和Teachable Machine的AI汽车姿态控制系统，通过摄像头识别用户手势来控制虚拟汽车的移动。
+AI-powered car control system based on TensorFlow.js and Teachable Machine, using camera to recognize user gestures and control virtual car movement.
 
-## ✨ 功能特性
+## ✨ Features
 
-- 🎯 **实时姿态识别**：使用TensorFlow.js进行实时人体姿态检测
-- 🚗 **虚拟汽车控制**：支持前进、后退、转向等操作
-- 🎮 **手势控制**：通过手势控制汽车移动方向
-- ⚙️ **档位切换**：支持前进档(D)和倒档(R)切换
-- 📱 **响应式设计**：适配不同屏幕尺寸
-- 🎨 **实时可视化**：显示姿态关键点和骨骼
+- 🎯 **Real-time Pose Detection**: Uses TensorFlow.js for real-time human pose detection
+- 🚗 **Virtual Car Control**: Supports forward, backward, turning and other operations
+- 🎮 **Gesture Control**: Control car movement direction through gestures
+- ⚙️ **Gear Shifting**: Supports forward gear (D) and reverse gear (R) switching
+- 📱 **Responsive Design**: Adapts to different screen sizes
+- 🎨 **Real-time Visualization**: Displays pose keypoints and skeleton
 
-## 🚀 使用方法
+## 🚀 Usage
 
-### 在线体验
-直接打开 `car.html` 文件即可体验
+### Online Experience
+Simply open the `car.html` file to experience
 
-### 本地运行
-1. 克隆项目到本地
-2. 使用本地服务器打开 `car.html`（避免CORS问题）
-3. 点击"Start"按钮开始识别
-4. 使用手势控制汽车
+### Local Development
+1. Clone the project to local
+2. Use a local server to open `car.html` (avoid CORS issues)
+3. Click "Start" button to begin recognition
+4. Use gestures to control the car
 
-### 控制说明
-- **前进手势**：汽车向前移动
-- **停止手势**：汽车减速停止
-- **左转手势**：汽车向左转向
-- **右转手势**：汽车向右转向
-- **空格键**：切换前进档/倒档
+### Control Instructions
+- **Forward Gesture**: Car moves forward
+- **Stop Gesture**: Car slows down and stops
+- **Turn Left Gesture**: Car turns left
+- **Turn Right Gesture**: Car turns right
+- **Spacebar**: Switch between forward/reverse gear
 
-## 🛠️ 技术栈
+## 🛠️ Tech Stack
 
-- **前端框架**：原生HTML5 + JavaScript
-- **图形库**：p5.js
-- **AI模型**：TensorFlow.js + Teachable Machine Pose
-- **姿态识别**：PoseNet
-- **样式**：CSS3
+- **Frontend Framework**: Native HTML5 + JavaScript
+- **Graphics Library**: p5.js
+- **AI Model**: TensorFlow.js + Teachable Machine Pose
+- **Pose Recognition**: PoseNet
+- **Styling**: CSS3
 
-## 📁 项目结构
+## 📁 Project Structure
 
 ```
 AI-Car-Pose-Control/
-├── car.html              # 主程序文件
-├── cartopview.svg        # 汽车俯视图图标
-├── README.md             # 项目说明文档
-├── LICENSE               # 开源许可证
-└── .gitignore           # Git忽略文件
+├── car.html              # Main program file
+├── cartopview.svg        # Car top view icon
+├── README.md             # Project documentation
+├── LICENSE               # Open source license
+└── .gitignore           # Git ignore file
 ```
 
-## 🔧 自定义训练
+## 🔧 Custom Training
 
-项目使用Google Teachable Machine进行姿态模型训练：
+The project uses Google Teachable Machine for pose model training:
 
-1. 访问 [Teachable Machine](https://teachablemachine.withgoogle.com/)
-2. 选择"Pose Project"
-3. 训练你的自定义姿态
-4. 替换代码中的模型URL
+1. Visit [Teachable Machine](https://teachablemachine.withgoogle.com/)
+2. Select "Pose Project"
+3. Train your custom poses
+4. Replace the model URL in the code
 
-## 📄 开源协议
+## 📄 License
 
-本项目采用 MIT 开源协议，详见 [LICENSE](LICENSE) 文件。
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🤝 贡献
+## 🤝 Contributing
 
-欢迎提交Issue和Pull Request！
+Issues and Pull Requests are welcome!
 
-## 📞 联系方式
+## 📞 Contact
 
-如有问题或建议，请通过GitHub Issues联系。
+For questions or suggestions, please contact through GitHub Issues.
 
 ---
 
-⭐ 如果这个项目对你有帮助，请给个Star支持一下！
+⭐ If this project helps you, please give it a Star!
+
+## 🚗 Car Resources
+
+Car icon resources from: [https://freesvg.org/](https://freesvg.org/)
