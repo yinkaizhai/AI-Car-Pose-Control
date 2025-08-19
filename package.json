@@ -1,0 +1,42 @@
+{
+  "name": "ai-car-pose-control",
+  "version": "1.0.0",
+  "description": "AI汽车姿态控制系统 - 基于TensorFlow.js和Teachable Machine的手势控制虚拟汽车",
+  "main": "car.html",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "dev": "python3 -m http.server 8000",
+    "serve": "python3 -m http.server 8000"
+  },
+  "keywords": [
+    "ai",
+    "pose-detection",
+    "tensorflow",
+    "teachable-machine",
+    "car-control",
+    "gesture-control",
+    "computer-vision",
+    "javascript",
+    "p5js"
+  ],
+  "author": "yinkaizhai",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yinkaizhai/AI-Car-Pose-Control.git"
+  },
+  "homepage": "https://github.com/yinkaizhai/AI-Car-Pose-Control#readme",
+  "bugs": {
+    "url": "https://github.com/yinkaizhai/AI-Car-Pose-Control/issues"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}

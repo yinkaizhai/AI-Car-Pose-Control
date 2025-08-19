@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Car Control Demo with Pose Model</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js"></script>
+<style>
+body {
+  margin: 0;
+  background: #333;
+  color: #fff;
+  font-family: sans-serif;
+  overflow: hidden;
+}
+
+#webcam-container {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+}
+
+#ui-container {
+  position: fixed;
+  top: 220px; /* 视频下方 */
+  right: 10px;
+  padding: 10px;
+  z-index: 999;
+  background: rgba(0,0,0,0.5);
+}
+
+#label-container div {
+  margin: 2px 0;
+}
+
+canvas {
+  display:block; 
+  margin:0 auto; 
+  background:#222;
+}
+</style>
+</head>
+<body>
+<div id="webcam-container"></div>
+<div id="ui-container">
+  <button type="button" id="startBtn">Start</button>
+  <div id="label-container"></div>
+</div>
+<script type="text/javascript">
+const URL="https://teachablemachine.withgoogle.com/models/acHfY7S7f/";
+let model,webcam,labelContainer,maxPredictions;
+let modelLoaded=false;
+let modelRunning=false;
+let currentCommand="stop";
+const threshold=0.9;
+let carX,carY;
+let carAngle=-Math.PI/2;
+let carSpeed=0;
+let maxSpeed=10;
+let carImage;
+let poseCanvas,poseCtx;
+let gear="D";
+
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"){
+    e.preventDefault();
+    gear=gear==="D"?"R":"D";
+  }
+});
+
+const startBtn=document.getElementById("startBtn");
+startBtn.addEventListener("click",toggleModel);
+
+async function loadTFModel(){
+  if(!modelLoaded){
+    const modelURL=URL+"model.json";
+    const metadataURL=URL+"metadata.json";
+    model=await tmPose.load(modelURL,metadataURL);
+    maxPredictions=model.getTotalClasses();
+    modelLoaded=true;
+    const size=200;
+    const flip=true;
+    webcam=new tmPose.Webcam(size,size,flip);
+  }
+}
+async function startModel(){
+  await loadTFModel();
+  await webcam.setup();
+  await webcam.play();
+  if(!document.getElementById("pose-canvas")){
+    let wcContainer=document.getElementById("webcam-container");
+    poseCanvas=document.createElement("canvas");
+    poseCanvas.id="pose-canvas";
+    poseCanvas.width=200;
+    poseCanvas.height=200;
+    wcContainer.appendChild(poseCanvas);
+  }else{
+    poseCanvas=document.getElementById("pose-canvas");
+  }
+  poseCtx=poseCanvas.getContext("2d");
+  labelContainer=document.getElementById("label-container");
+  labelContainer.innerHTML="";
+  for(let i=0;i<maxPredictions;i++){
+    labelContainer.appendChild(document.createElement("div"));
+  }
+  modelRunning=true;
+  modelInferenceLoop();
+}
+function stopModel(){
+  modelRunning=false;
+  if(webcam&&webcam.stream&&webcam.stream.getTracks){
+    webcam.stream.getTracks().forEach(track=>track.stop());
+  }
+  let poseC=document.getElementById("pose-canvas");
+  if(poseC)poseC.remove();
+}
+function toggleModel(){
+  if(modelRunning){
+    stopModel();
+    startBtn.innerText="Start";
+  }else{
+    startModel().then(()=>{
+      startBtn.innerText="Stop";
+    });
+  }
+}
+async function modelInferenceLoop(){
+  if(!modelRunning)return;
+  webcam.update();
+  await predict();
+  await tf.nextFrame();
+  if(modelRunning)window.requestAnimationFrame(modelInferenceLoop);
+}
+async function predict(){
+  const {pose,posenetOutput}=await model.estimatePose(webcam.canvas);
+  const prediction=await model.predict(posenetOutput);
+  prediction.sort((a,b)=>b.probability - a.probability);
+  const stopPrediction=prediction.find(pred=>pred.className==="stop");
+  const topPrediction=prediction[0];
+  let stopProbability=stopPrediction?stopPrediction.probability:0;
+  if(stopProbability>0.3&&topPrediction.probability<threshold){
+    currentCommand="stop";
+  }else if(topPrediction.probability>=threshold){
+    currentCommand=topPrediction.className;
+  }
+  for(let i=0;i<maxPredictions;i++){
+    const classPrediction=prediction[i].className+": "+prediction[i].probability.toFixed(2);
+    labelContainer.childNodes[i].innerHTML=classPrediction;
+  }
+  drawPose(pose);
+}
+function drawPose(pose){
+  if(poseCtx&&pose){
+    poseCtx.clearRect(0,0,poseCanvas.width,poseCanvas.height);
+    poseCtx.drawImage(webcam.canvas,0,0);
+    const minPartConfidence=0.5;
+    tmPose.drawKeypoints(pose.keypoints,minPartConfidence,poseCtx);
+    tmPose.drawSkeleton(pose.keypoints,minPartConfidence,poseCtx);
+  }
+}
+function updateCarControl(){
+  let accel=0;
+  let turn=0;
+  if(gear==="D"){
+    switch(currentCommand){
+      case"stop":
+        carSpeed*=0.9;
+        break;
+      case"forward":
+        accel=0.3;
+        break;
+      case"turn left":
+        if(carSpeed>0)turn=-0.05;
+        break;
+      case"turn right":
+        if(carSpeed>0)turn=0.05;
+        break;
+    }
+  }else{
+    switch(currentCommand){
+      case"stop":
+        carSpeed*=0.9;
+        break;
+      case"forward":
+        accel=-0.3;
+        break;
+      case"turn left":
+        if(carSpeed<0){turn=0.05;accel=-0.3;}
+        break;
+      case"turn right":
+        if(carSpeed<0){turn=-0.05;accel=-0.3;}
+        break;
+    }
+  }
+  carSpeed+=accel;
+  carSpeed=constrain(carSpeed,-maxSpeed,maxSpeed);
+  carAngle+=turn;
+  let newX=carX+carSpeed*Math.cos(carAngle);
+  let newY=carY+carSpeed*Math.sin(carAngle);
+  let halfCarWidth=30;
+  let halfCarHeight=15;
+  if(newX-halfCarWidth<0)newX=halfCarWidth;else if(newX+halfCarWidth>width)newX=width-halfCarWidth;
+  if(newY-halfCarHeight<0)newY=halfCarHeight;else if(newY+halfCarHeight>height)newY=height-halfCarHeight;
+  carX=newX;
+  carY=newY;
+}
+
+function preload(){
+  carImage=loadImage("cartopview.svg");
+}
+function setup(){
+  createCanvas(window.innerWidth,window.innerHeight);
+  carX=width/2;
+  carY=height/2;
+  angleMode(RADIANS);
+  frameRate(60); // 确保动画高帧率更新
+  noSmooth();
+}
+function draw(){
+  background(60);
+  if(modelRunning){
+    updateCarControl();
+  }
+  drawCar();
+  drawHUD();
+}
+function drawCar(){
+  push();
+  translate(carX,carY);
+  rotate(carAngle);
+  imageMode(CENTER);
+  image(carImage,0,0,80,45);
+  pop();
+}
+function drawHUD(){
+  push();
+  fill(255);
+  textSize(20);
+  textAlign(LEFT,TOP);
+  text("Speed: "+carSpeed.toFixed(1),20,20);
+  text("Command: "+currentCommand,20,50);
+  text("Gear: "+gear,20,80);
+  text("press the space to shift gears");
+  pop();
+}
+function windowResized(){
+  resizeCanvas(window.innerWidth,window.innerHeight);
+}
+</script>
+</body>
+</html>
